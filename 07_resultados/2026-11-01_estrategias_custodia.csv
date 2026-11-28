@@ -1,0 +1,5 @@
+contador,rotar_kek,estrategia,version_kek,obtener_participaciones_ms,key_transfer_ms,ventana_exposicion_kek_ms,total_ms,mensajes,bytes,indices_usados,sospechosos,fallos
+TFM0492341443544,False,secuencial,4,64.62889999966137,236.8745999992825,1.2429000053089112,302.7482000179589,12,1221,"[1, 2, 3]",[],{}
+TFM0492341443544,False,paralela,4,81.65740000549704,208.61349999904633,1.146599999628961,291.4194999902975,20,2035,"[1, 2, 3]",[],{},"[""c4""]"
+TFM0492341443544,False,secuencial,4,4129.56000000122,169.84159999992698,1.4655000122729689,4300.868799997261,12,1221,"[2, 3, 5]",[],"{""c1"": ""c1: sin respuesta (<urlopen error [WinError 10061] No se puede establecer una conexi\u00f3n ya que el equipo de destino deneg\u00f3 expresamente dicha conexi\u00f3n>)"", ""c4"": ""c4: sin respuesta (<urlopen error [WinError 10061] No se puede establecer una conexi\u00f3n ya que el equipo de destino deneg\u00f3 expresamente dicha conexi\u00f3n>)""}"
+TFM0492341443544,False,paralela,4,78.46749998861924,232.11380001157522,1.2910999939776957,311.87389997649007,12,1221,"[2, 3, 5]",[],{},"[""c1"", ""c4""]"

@@ -1,0 +1,11 @@
+{
+  "_comentario": "Ejemplo del formato: los valores son marcadores. EK y AK son las claves globales de cifrado y autenticación (16 B en hexadecimal con la Suite 0; 32 B con la Suite 2) y KEK la clave maestra que las envuelve en key_transfer. system_title_cliente4 es el system title del cliente del head-end. Generar las reales con «tfm.py claves generar».",
+  "vigentes": {
+    "ek": "<EK: 32 caracteres hexadecimales>",
+    "ak": "<AK: 32 caracteres hexadecimales>",
+    "kek": "<KEK: 32 caracteres hexadecimales; desaparece en modo custodia>",
+    "system_title_cliente4": "54464D0000000004",
+    "suite": 0
+  },
+  "historico": []
+}

@@ -1,0 +1,233 @@
+menu "Contador TFM"
+
+    config TFM_WIFI_SSID
+        string "Red Wi-Fi (SSID)"
+        default ""
+        help
+            Nombre de la red Wi-Fi de 2,4 GHz a la que se conecta el contador.
+            Se guarda solo en el sdkconfig local, que no se sube a Git.
+
+    config TFM_WIFI_PASSWORD
+        string "Contraseña de la red Wi-Fi"
+        default ""
+        help
+            Contraseña de la red Wi-Fi. Se guarda solo en el sdkconfig local (excluido de Git).
+
+    config TFM_DLMS_PORT
+        int "Puerto TCP del servidor DLMS/COSEM (wrapper)"
+        default 4059
+        help
+            Puerto en el que escucha el servidor DLMS. 4059 es el puerto habitual
+            del perfil DLMS/COSEM sobre TCP/IP.
+
+    config TFM_NTP_SERVER
+        string "Servidor NTP"
+        default "pool.ntp.org"
+        help
+            Servidor con el que el contador sincroniza su reloj (SNTP) al conectarse
+            a la red y después periódicamente (cada hora, según LWIP_SNTP_UPDATE_DELAY).
+            El reloj del contador trabaja en UTC.
+
+    choice TFM_SUITE
+        prompt "Security suite del cliente 4 (head-end)"
+        default TFM_SUITE_0
+        help
+            Suite con la que se protegen las asociaciones del cliente 4. La Suite 0 (AES-GCM-128) es el
+            caso principal del TFM; la Suite 2 se usa solo con sus mecanismos simétricos (AES-GCM-256 y
+            envoltura AES-256), sin ECDH ni ECDSA. Cada suite tiene sus propias claves de fábrica y su
+            propio espacio de NVS para las claves renovadas, de modo que se puede cambiar de una a otra
+            para comparar el coste sin perder las claves de ninguna.
+
+        config TFM_SUITE_0
+            bool "Suite 0 (AES-GCM-128)"
+
+        config TFM_SUITE_2
+            bool "Suite 2 solo simétrica (AES-GCM-256)"
+            depends on TFM_GCM_MBEDTLS
+            help
+                Requiere el parche ciphering_tfm.c (CONFIG_TFM_GCM_MBEDTLS): el cip_decryptKey()
+                original de Gurux no desenvuelve claves de 256 bits.
+    endchoice
+
+    config TFM_CLAVE_EK
+        string "Clave de cifrado global EK (AES-128, 32 caracteres hexadecimales)"
+        default ""
+        help
+            Clave global de cifrado (GUEK) de la Suite 0. Clave inicial «de fábrica»: se genera
+            con «tfm.py claves generar» y se guarda solo en el sdkconfig local (excluido de Git).
+            Sin claves válidas el contador no arranca.
+
+    config TFM_CLAVE_AK
+        string "Clave de autenticación global AK (AES-128, 32 caracteres hexadecimales)"
+        default ""
+        help
+            Clave global de autenticación (GAK) de la Suite 0, usada en la etiqueta GCM y en HIGH_GMAC.
+            Solo en el sdkconfig local.
+
+    config TFM_CLAVE_KEK
+        string "Clave maestra KEK (AES-128, 32 caracteres hexadecimales)"
+        default ""
+        help
+            Clave maestra (KEK) con la que se envuelven las claves globales en key_transfer.
+            Es la clave que el TFM reparte entre los custodios (Shamir). Solo en el sdkconfig local.
+
+    config TFM_CLAVE_EK_256
+        string "Suite 2: clave de cifrado global EK (AES-256, 64 caracteres hexadecimales)"
+        default ""
+        help
+            Clave global de cifrado (GUEK) de fábrica para la Suite 2. Solo en el sdkconfig local.
+            Se conserva aunque esté elegida la Suite 0, para poder volver a la 2 sin reescribirla.
+
+    config TFM_CLAVE_AK_256
+        string "Suite 2: clave de autenticación global AK (AES-256, 64 caracteres hexadecimales)"
+        default ""
+        help
+            Clave global de autenticación (GAK) de fábrica para la Suite 2. Solo en el sdkconfig local.
+
+    config TFM_CLAVE_KEK_256
+        string "Suite 2: clave maestra KEK (AES-256, 64 caracteres hexadecimales)"
+        default ""
+        help
+            Clave maestra (KEK) de fábrica para la Suite 2. Solo en el sdkconfig local.
+
+    config TFM_CLIENTE4_SYSTEM_TITLE
+        string "System title del cliente 4 (head-end), 16 caracteres hexadecimales"
+        default "54464D0000000004"
+        help
+            System title que debe usar el cliente 4 en sus asociaciones cifradas. No es secreto.
+            Por defecto «TFM» + 00 00 00 00 04 (prefijo de laboratorio + dirección del cliente).
+
+    config TFM_IC_BLOQUE
+        int "Bloque de reserva de los invocation counters"
+        range 2 1000000
+        default 100
+        help
+            Cada cuántos valores se guarda en NVS el invocation counter (propio y del cliente 4).
+            Un bloque pequeño desgasta más la flash; uno grande pierde más valores tras cada corte.
+            Nunca se repite un valor: tras un reinicio se continúa desde el límite reservado.
+
+    config TFM_CURVA_PERIODO_S
+        int "Periodo de captura de la curva de carga (s)"
+        range 10 3600
+        default 60
+        help
+            Cada cuántos segundos se captura una fila de la curva de carga (1.0.99.1.0.255),
+            alineada al reloj. Lo realista es 900 (15 min); un periodo corto genera filas
+            rápido para las pruebas y las medidas de tamaño de APDU.
+
+    config TFM_CURVA_FILAS
+        int "Filas máximas de la curva de carga (FIFO)"
+        range 4 2000
+        default 96
+        help
+            Tamaño del buffer de la curva de carga en RAM. Con el buffer lleno se descarta la
+            fila más antigua. 96 filas = un día con periodo de 15 min.
+
+    config TFM_AES_HARDWARE
+        bool "AES de Gurux con el acelerador por hardware (mbedTLS)"
+        default y
+        help
+            Si está activada, GuruxDLMS.c cifra cada bloque AES con el acelerador del ESP32-S3
+            a través de mbedTLS (components/gurux_dlms/aes_hsm_mbedtls.c). Si no, usa su AES por
+            software. Se conservan las dos opciones para comparar el coste en P3.
+
+    config TFM_E1
+        bool "Experimento E1 al arrancar (latencia de AES-GCM-128 y AES-GCM-256)"
+        default n
+        help
+            Mide al arrancar, antes de iniciar la Wi-Fi, el tiempo de cada cifrado AES-GCM de 256 B con
+            mbedTLS y con Gurux, con claves de 128 y 256 bits, y envía los tiempos por el puerto serie
+            (main/prueba_e1.c). Los recoge 06_pruebas/medir_e1.py. Alarga el arranque: desactivarla
+            después de medir.
+
+    config TFM_E1_REPETICIONES
+        int "Repeticiones por variante del experimento E1"
+        depends on TFM_E1
+        range 30 50000
+        default 10000
+
+    config TFM_PILA_DLMS
+        int "Pila de la tarea del servidor DLMS (bytes)"
+        range 4096 16384
+        default 6144
+        help
+            Con 4096 B, la tarea llegó a usar el 85 % de la pila en E2 (596 B libres), porque el búfer
+            de recepción de 520 B está en ella. 6144 B dejan margen para caminos no medidos (respuestas
+            por bloques más largas, errores, push) a costa de 2 KB de RAM interna.
+
+    config TFM_LED
+        bool "LED RGB de estado (GPIO38)"
+        default y
+        help
+            Azul durante un segundo tras un key_transfer, verde con una sesión DLMS abierta, rojo con el
+            suministro desconectado de forma remota y apagado en reposo (main/estado_led.c). Desactivarlo
+            al medir la energía, para que el LED no sume consumo.
+
+    config TFM_LED_GPIO
+        int "GPIO del LED RGB (WS2812)"
+        depends on TFM_LED
+        range 0 48
+        default 48
+        help
+            La guía de la ESP32-S3-DevKitC-1 v1.1 lo sitúa en GPIO38, pero en las placas del banco de
+            pruebas está en GPIO48, como en la v1.0 (el LED no responde en el 38).
+
+    config TFM_E2
+        bool "Experimento E2: memoria en ejecución (heap y pila)"
+        default n
+        help
+            Envía por el puerto serie el heap libre (RAM interna y PSRAM) y la pila no usada de las
+            tareas del servidor DLMS y de la curva de carga, al arrancar y al cerrarse cada sesión
+            (main/prueba_e2.c). Los recoge 06_pruebas/medir_e2_dinamico.py. Desactivarla después
+            de medir.
+
+    config TFM_ENERGIA
+        bool "Energía de E1: ráfagas de cifrado marcadas para el medidor INA219"
+        default n
+        help
+            Al arrancar, antes de iniciar la Wi-Fi, ejecuta ráfagas de reposo, espera activa y cifrados
+            AES-GCM (mbedTLS y Gurux, 128 y 256 bits) con TFM_ENERGIA_GPIO a 1 durante cada ráfaga
+            (main/prueba_energia.c). La placa medidora (04_firmware/medidor) integra la energía solo
+            mientras la señal está a 1. Lo recoge 06_pruebas/medir_energia.py. Desactivar también el
+            LED (TFM_LED) al medir, y esta opción después.
+
+    config TFM_ENERGIA_GPIO
+        int "GPIO de la señal de sincronización con el medidor"
+        depends on TFM_ENERGIA
+        range 0 48
+        default 7
+        help
+            En el montaje de la protoboard, GPIO7 (J1-7) de esta placa va al GPIO10 (J1-16) de la placa
+            medidora, las dos en la fila 57 (06_pruebas/energia/esquema_protoboard_montaje.png).
+
+    config TFM_ENERGIA_OPERACIONES
+        int "Cifrados por ráfaga"
+        depends on TFM_ENERGIA
+        range 100 20000
+        default 5000
+        help
+            Con 5000, cada ráfaga dura entre 0,8 s (mbedTLS) y 1,2 s (Gurux): cientos de muestras del
+            INA219 (una cada ~1 ms) y por debajo del watchdog de tareas (5 s).
+
+    config TFM_ENERGIA_RONDAS
+        int "Rondas (cada ronda ejecuta una ráfaga de cada variante)"
+        depends on TFM_ENERGIA
+        range 1 1000
+        default 30
+
+    config TFM_ENERGIA_PAUSA_MS
+        int "Pausa entre ráfagas (ms), con la señal a 0"
+        depends on TFM_ENERGIA
+        range 50 5000
+        default 300
+
+    config TFM_GCM_MBEDTLS
+        bool "Etiqueta GCM de Gurux calculada con mbedTLS (parche)"
+        depends on TFM_AES_HARDWARE
+        default y
+        help
+            Compila components/gurux_dlms/ciphering_tfm.c en lugar de ciphering.c de Gurux: la
+            etiqueta de autenticación GCM se calcula con mbedTLS en vez de con el GHASH bit a bit
+            de Gurux. Se conserva la opción de desactivarla para comparar el coste en P3.
+
+endmenu

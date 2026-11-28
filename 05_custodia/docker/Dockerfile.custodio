@@ -1,0 +1,14 @@
+# Imagen de un custodio: solo el protocolo y el servidor HTTP del custodio, con PyCryptodome.
+# No incluye la librería del contador ni el servicio de renovación.
+FROM python:3.12.10-slim
+
+RUN pip install --no-cache-dir pycryptodome==4.2.0 \
+    && useradd --system --no-create-home custodio
+
+WORKDIR /app
+COPY custodia/__init__.py custodia/protocolo.py custodia/custodio.py ./custodia/
+COPY tfm_custodia.py ./
+
+USER custodio
+EXPOSE 8700
+ENTRYPOINT ["python", "tfm_custodia.py", "custodio"]

@@ -1,0 +1,18 @@
+binario,cache_instrucciones,nota,variante,n,mediana_us,valor_mas_frecuente_us,fraccion_fuera_del_modo_principal,alternancia_entre_consecutivas
+be29f73 (prueba_e1.c original),16 KB,"medida E1, 10 000",mbedtls-128,10000,155.0,155.0,0.015,0.031
+be29f73 (prueba_e1.c original),16 KB,"medida E1, 10 000",mbedtls-256,10000,158.29,158.3,0.015,0.03
+be29f73 (prueba_e1.c original),16 KB,"medida E1, 10 000",gurux-128,10000,220.26,220.3,0.524,0.951
+be29f73 (prueba_e1.c original),16 KB,"medida E1, 10 000",gurux-256,10000,230.3,230.3,0.53,0.938
+prueba_e1.c con funciones de diagnóstico (código desplazado),16 KB,orden original,mbedtls-128,2000,155.0,155.0,0.016,0.032
+prueba_e1.c con funciones de diagnóstico (código desplazado),16 KB,orden original,mbedtls-256,2000,158.29,158.3,0.015,0.031
+prueba_e1.c con funciones de diagnóstico (código desplazado),16 KB,orden original,gurux-128,2000,214.78,214.8,0.064,0.087
+prueba_e1.c con funciones de diagnóstico (código desplazado),16 KB,orden original,gurux-256,2000,224.81,224.8,0.058,0.092
+prueba_e1.c con funciones de diagnóstico (código desplazado),16 KB,orden original,gurux-128-otra-vez,2000,214.75,214.8,0.054,0.088
+"be29f73 (prueba_e1.c original), recompilado",16 KB,repetición,mbedtls-128,2000,155.0,155.0,0.017,0.033
+"be29f73 (prueba_e1.c original), recompilado",16 KB,repetición,mbedtls-256,2000,158.29,158.3,0.015,0.031
+"be29f73 (prueba_e1.c original), recompilado",16 KB,repetición,gurux-128,2000,220.34,216.8,0.535,0.93
+"be29f73 (prueba_e1.c original), recompilado",16 KB,repetición,gurux-256,2000,230.4,226.9,0.54,0.92
+"be29f73 (prueba_e1.c original), recompilado",32 KB,caché ampliada,mbedtls-128,2000,155.0,155.0,0.016,0.032
+"be29f73 (prueba_e1.c original), recompilado",32 KB,caché ampliada,mbedtls-256,2000,158.3,158.3,0.015,0.031
+"be29f73 (prueba_e1.c original), recompilado",32 KB,caché ampliada,gurux-128,2000,214.72,214.7,0.024,0.048
+"be29f73 (prueba_e1.c original), recompilado",32 KB,caché ampliada,gurux-256,2000,224.77,224.8,0.022,0.045

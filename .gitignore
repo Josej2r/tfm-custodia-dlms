@@ -1,0 +1,20 @@
+# Marca de la herramienta que genera este repositorio a partir del del trabajo
+.exportado_desde_tfm
+
+# Nunca subir claves, configuración local ni datos de los custodios / Never commit keys or local data
+04_firmware/sdkconfig
+04_firmware/sdkconfig.old
+04_firmware/medidor/sdkconfig
+04_firmware/medidor/sdkconfig.old
+04_firmware/build/
+04_firmware/build_c2/
+04_firmware/medidor/build/
+05_custodia/datos/
+06_pruebas/claves/*
+!06_pruebas/claves/README.md
+!06_pruebas/claves/claves_local.ejemplo.json
+06_pruebas/datos/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

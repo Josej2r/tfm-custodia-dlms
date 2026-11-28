@@ -1,0 +1,44 @@
+menu "Medidor TFM"
+
+    config MEDIDOR_GPIO_MARCA
+        int "GPIO de la señal de sincronización del contador"
+        range 0 48
+        default 10
+
+    config MEDIDOR_GPIO_SDA
+        int "GPIO de SDA del INA219"
+        range 0 48
+        default 5
+
+    config MEDIDOR_GPIO_SCL
+        int "GPIO de SCL del INA219"
+        range 0 48
+        default 6
+
+    config MEDIDOR_GPIO_LED
+        int "GPIO del LED RGB (WS2812)"
+        range 0 48
+        default 48
+
+    config MEDIDOR_SHUNT_MILIOHMIOS
+        int "Resistencia de derivación (shunt) del módulo INA219, en mΩ"
+        range 1 10000
+        default 100
+        help
+            Los módulos habituales del INA219 llevan una resistencia de 0,1 Ω (R100).
+
+    config MEDIDOR_SONDEO_PREVIO
+        bool "Sondeo a una dirección vacía antes de cada transacción I2C"
+        default y
+        help
+            Con el primer módulo CJMCU-219 (13/11/2026), las transacciones con el sensor fallaban una
+            sí y una no, y un sondeo previo a una dirección vacía lo evitaba. Con un módulo que
+            responda bien no hace falta.
+
+    config MEDIDOR_MONITOR
+        bool "Enviar una lectura por segundo en reposo (líneas MON)"
+        default n
+        help
+            Para contrastar el sensor con un polímetro sin necesidad de marcar ráfagas.
+
+endmenu

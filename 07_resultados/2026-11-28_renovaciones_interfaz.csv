@@ -1,0 +1,4 @@
+contador,rotar_kek,estrategia,version_kek,obtener_participaciones_ms,key_transfer_ms,ventana_exposicion_kek_ms,total_ms,mensajes,bytes,indices_usados,sospechosos,fallos,sin_esperar
+TFM0492341443544,False,paralela,8,18.576599890366197,231.4100000075996,0.2570999786257744,250.24549989029765,20,2035,"[1, 2, 3]",[],{},"[""c4""]"
+TFM0717341515552,False,paralela,3,50.75799999758601,156.75950003787875,0.4442001227289438,207.9643001779914,20,2035,"[1, 2, 4]",[],{},[]
+TFM0492341443544,False,paralela,9,22.347500082105398,237.4474999960512,0.4415998701006174,260.238999966532,16,1628,"[2, 3, 4]",[],{},"[""c1"", ""c5""]"

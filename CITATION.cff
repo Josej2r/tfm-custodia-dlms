@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con estos metadatos. / If you use this software, please cite it as below."
+title: "Custodia distribuida de claves para contadores DLMS/COSEM (código del TFM)"
+authors:
+  - family-names: "Reyes Romero"
+    given-names: "José"
+    affiliation: "Universidad Internacional de La Rioja (UNIR)"
+version: "1.0.0"
+license:
+  - GPL-2.0-only
+  - MIT
+repository-code: "https://github.com/Josej2r/tfm-custodia-dlms"
+abstract: >-
+  Firmware de un contador DLMS/COSEM sobre ESP32-S3 (Suite 0 y Suite 2 solo simétrica), custodia distribuida de
+  la clave maestra con el esquema de Shamir (3 de 5) y servicio de renovación, con las pruebas, los scripts de los
+  experimentos y los resultados del Trabajo Fin de Máster.
+keywords:
+  - DLMS/COSEM
+  - smart meters
+  - secret sharing
+  - key management
+  - quantum threat

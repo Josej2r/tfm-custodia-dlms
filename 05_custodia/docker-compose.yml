@@ -1,0 +1,74 @@
+# Cinco custodios de la KEK, cada uno en su contenedor (diseño en README.md).
+#
+#   docker compose -f 05_custodia/docker-compose.yml up -d --build
+#   docker compose -f 05_custodia/docker-compose.yml down
+#
+# Cada custodio lee su PSK y guarda sus participaciones cifradas en datos/custodios/cN (fuera de
+# Git), creado con «tfm_custodia.py iniciar». La clave de ese almacén le llega como secreto
+# (datos/claves_almacen/cN.key, montado en /run/secrets/almacen.key), no en el volumen de datos. Los puertos se publican solo en 127.0.0.1, y cada
+# custodio va en su propia red: no pueden comunicarse entre ellos. El servicio de renovación
+# se ejecuta en el ordenador (necesita llegar a la placa) y usa http://127.0.0.1:8701-8705.
+
+x-custodio: &custodio
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.custodio
+  image: tfm-custodio:1
+  restart: unless-stopped
+  read_only: true
+
+services:
+  c1:
+    <<: *custodio
+    command: ["--id", "c1", "--directorio", "/datos", "--puerto", "8700"]
+    volumes: ["./datos/custodios/c1:/datos"]
+    ports: ["127.0.0.1:8701:8700"]
+    networks: [red_c1]
+    secrets: [{source: almacen_c1, target: almacen.key}]
+  c2:
+    <<: *custodio
+    command: ["--id", "c2", "--directorio", "/datos", "--puerto", "8700"]
+    volumes: ["./datos/custodios/c2:/datos"]
+    ports: ["127.0.0.1:8702:8700"]
+    networks: [red_c2]
+    secrets: [{source: almacen_c2, target: almacen.key}]
+  c3:
+    <<: *custodio
+    command: ["--id", "c3", "--directorio", "/datos", "--puerto", "8700"]
+    volumes: ["./datos/custodios/c3:/datos"]
+    ports: ["127.0.0.1:8703:8700"]
+    networks: [red_c3]
+    secrets: [{source: almacen_c3, target: almacen.key}]
+  c4:
+    <<: *custodio
+    command: ["--id", "c4", "--directorio", "/datos", "--puerto", "8700"]
+    volumes: ["./datos/custodios/c4:/datos"]
+    ports: ["127.0.0.1:8704:8700"]
+    networks: [red_c4]
+    secrets: [{source: almacen_c4, target: almacen.key}]
+  c5:
+    <<: *custodio
+    command: ["--id", "c5", "--directorio", "/datos", "--puerto", "8700"]
+    volumes: ["./datos/custodios/c5:/datos"]
+    ports: ["127.0.0.1:8705:8700"]
+    networks: [red_c5]
+    secrets: [{source: almacen_c5, target: almacen.key}]
+
+networks:
+  red_c1:
+  red_c2:
+  red_c3:
+  red_c4:
+  red_c5:
+
+secrets:
+  almacen_c1:
+    file: ./datos/claves_almacen/c1.key
+  almacen_c2:
+    file: ./datos/claves_almacen/c2.key
+  almacen_c3:
+    file: ./datos/claves_almacen/c3.key
+  almacen_c4:
+    file: ./datos/claves_almacen/c4.key
+  almacen_c5:
+    file: ./datos/claves_almacen/c5.key

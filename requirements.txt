@@ -1,0 +1,25 @@
+# Entorno Python del TFM (custodios, cliente DLMS, pruebas y análisis).
+# Crear:   python -m venv .venv
+#          .venv\Scripts\python -m pip install -r requirements.txt
+# Versiones fijadas el 29/10/2026 para que las medidas sean reproducibles.
+
+# Cliente DLMS/COSEM (head-end y servicio de renovación)
+gurux-dlms==1.0.203
+gurux-net==1.0.23
+gurux-common==1.0.13
+
+# Criptografía: Shamir, AES-GCM y AES key wrap
+pycryptodome==4.2.0
+
+# Pruebas automatizadas (pyserial: reiniciar la placa desde las pruebas)
+pytest==9.2.0
+pyserial==3.5
+
+# Análisis de resultados y gráficas
+# pandas 2.3.3 y no 3.x: el Control inteligente de aplicaciones de Windows 11 bloquea la DLL
+# tslib de pandas 3.1.0 (01/11/2026); la 2.3.3 carga sin problemas.
+pandas==2.3.3
+matplotlib==3.11.2
+
+# Interfaz gráfica (demostración de la defensa)
+streamlit==1.65.0

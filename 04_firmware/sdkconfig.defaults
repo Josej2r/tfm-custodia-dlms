@@ -1,0 +1,24 @@
+# Configuración base del prototipo (se aplica al generar sdkconfig).
+# Placa: ESP32-S3-DevKitC-1 v1.1, módulo ESP32-S3-WROOM-1-N16R8 (ver 04_firmware/README.md).
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash de 16 MB en modo Quad SPI
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# PSRAM integrada de 8 MB, Octal SPI a 80 MHz (ocupa GPIO35-37)
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+
+# CPU a 240 MHz (las medidas de P3 se repetirán también a 80 y 160 MHz)
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# Acelerador AES por hardware para mbedTLS (se comparará también sin él)
+CONFIG_MBEDTLS_HARDWARE_AES=y
+
+# Tabla de particiones del ejemplo de Gurux: añade la partición «storage» (tipo 0x40)
+# donde el servidor DLMS guarda su configuración (serializador).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

@@ -1,0 +1,18 @@
+# Tema de la interfaz del prototipo (06_pruebas/interfaz/app.py). Streamlit lo lee al arrancar
+# desde la raíz del repositorio.
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f6fa"
+textColor = "#1f2937"
+font = "sans serif"
+borderColor = "#dde3ea"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,363 @@
+diff --git a/04_firmware/external/GuruxDLMS.c/development/src/ciphering.c b/04_firmware/components/gurux_dlms/ciphering_tfm.c
+index d929c2d..14f3eba 100644
+--- a/04_firmware/external/GuruxDLMS.c/development/src/ciphering.c
++++ b/04_firmware/components/gurux_dlms/ciphering_tfm.c
+@@ -1,3 +1,14 @@
++/*
++ * TFM: copia de GuruxDLMS.c/development/src/ciphering.c (v9.0.2608.1701, licencia GPL v2) con dos
++ * cambios: el AES-GCM calculado con mbedTLS y cip_decryptKey() con claves de 256 bits (Suite 2).
++ * Se compila en lugar del original cuando CONFIG_TFM_GCM_MBEDTLS está activada. Diferencias
++ * exactas: ciphering_tfm.patch.
++ */
++#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
++#error "ciphering_tfm.c necesita DLMS_USE_AES_HARDWARE_SECURITY_MODULE (CONFIG_TFM_AES_HARDWARE)"
++#endif
++#include "mbedtls/gcm.h"
++#include "gxmem.h"
+ //
+ // --------------------------------------------------------------------------
+ //  Gurux Ltd
+@@ -30,8 +41,8 @@
+ // Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
+ //---------------------------------------------------------------------------
+ 
+-#include "../include/gxignore.h"
+-#include "../include/gxmem.h"
++#include "gxignore.h"
++#include "gxmem.h"
+ #ifndef DLMS_IGNORE_HIGH_GMAC
+ 
+ #if defined(_WIN32) || defined(_WIN64) || defined(__linux__)
+@@ -47,14 +58,14 @@
+ #include <crtdbg.h>
+ #endif
+ #include <string.h>
+-#include "../include/enums.h"
+-#include "../include/errorcodes.h"
+-#include "../include/ciphering.h"
+-#include "../include/helpers.h"
+-#include "../include/gxaes.h"
++#include "enums.h"
++#include "errorcodes.h"
++#include "ciphering.h"
++#include "helpers.h"
++#include "gxaes.h"
+ 
+ #if defined(DLMS_DEBUG) || defined(DLMS_NOTIFY_AUTHENTICATION_ERROR)
+-#include "../include/serverevents.h"
++#include "serverevents.h"
+ #endif //defined(DLMS_DEBUG) || defined(DLMS_NOTIFY_AUTHENTICATION_ERROR)
+ 
+ static unsigned char AUTHENTICATION_KEY_SIZE(DLMS_AES aes)
+@@ -287,6 +298,16 @@ static void gxgcm_getGHash(
+     gxgcm_multiplyH(Y, H);
+ }
+ 
++/*
++ * TFM: etiqueta GCM calculada con mbedTLS (parche de ciphering.c, ver components/gurux_dlms/README).
++ * La función original calculaba GHASH bit a bit por software: con el AES de bloque por hardware,
++ * cifrar 256 B costaba unos 3 ms, frente a 0,15 ms de mbedTLS. Se calcula la misma etiqueta
++ * estándar de GCM (truncada a 12 B), con IV = system title || invocation counter y como datos
++ * autenticados el byte de control de seguridad y la clave de autenticación (y, en modo solo
++ * autenticación, también el mensaje). En los otros modos, el mensaje ya está cifrado, así que se
++ * autentica como texto cifrado (modo DECRYPT de mbedTLS, que calcula GHASH sobre la entrada).
++ * Requiere DLMS_USE_AES_HARDWARE_SECURITY_MODULE: así Gurux pasa la clave sin expandir.
++ */
+ static int gxgcm_getTag(
+     const DLMS_SECURITY security,
+     const DLMS_AES aes,
+@@ -300,34 +321,68 @@ static int gxgcm_getTag(
+     unsigned char* key)
+ {
+     int ret;
+-    //Length of the crypted data.
+-    uint32_t lenC = 0;
+-    //Length of the authenticated data.
+-    uint32_t lenA = (1 + AUTHENTICATION_KEY_SIZE(aes)) * 8;
+-    if (security == DLMS_SECURITY_AUTHENTICATION)
+-    {
+-        //If data is not ciphered.
+-        lenA += 8 * bb_available(value);
+-    }
+-    else
+-    {
+-        lenC = 8 * bb_available(value);
+-    }
++    unsigned char keySize = AUTHENTICATION_KEY_SIZE(aes);
++    unsigned char iv[12];
+     unsigned char hash[16];
+-    gxgcm_getGHash(security, aes, tag, authenticationKey,
+-        value, lenA, lenC, &hash[0], key);
+-    ret = gxgcm_transformBlock(aes, systemTitle, frameCounter,
+-        hash, sizeof(hash), 1,
+-        key);
++    uint32_t length = bb_available(value);
++    unsigned char* data = value->data + value->position;
++    memcpy(iv, systemTitle, 8);
++    PUT32(iv + 8, frameCounter);
++    mbedtls_gcm_context gcm;
++    mbedtls_gcm_init(&gcm);
++    ret = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, key, keySize * 8);
+     if (ret == 0)
+     {
+-        if (type == DLMS_COUNT_TYPE_TAG)
++        if (security == DLMS_SECURITY_AUTHENTICATION)
+         {
+-            aTag->size = 0;
++            //Authenticated data: security control byte || authentication key || plain text.
++            unsigned char* aad = (unsigned char*)gxmalloc(1 + keySize + length);
++            if (aad == NULL)
++            {
++                ret = -1;
++            }
++            else
++            {
++                aad[0] = tag;
++                memcpy(aad + 1, authenticationKey, keySize);
++                memcpy(aad + 1 + keySize, data, length);
++                //ESP-IDF (MBEDTLS_GCM_ALT) rechaza punteros nulos aunque la longitud sea 0
++                //(MBEDTLS_ERR_GCM_BAD_INPUT): se pasan búferes válidos sin datos.
++                unsigned char none[1];
++                ret = mbedtls_gcm_crypt_and_tag(&gcm, MBEDTLS_GCM_ENCRYPT, 0, iv, sizeof(iv),
++                    aad, 1 + keySize + length, none, none, sizeof(hash), hash);
++                gxfree(aad);
++            }
++        }
++        else
++        {
++            //Authenticated data: security control byte || authentication key; cipher text: the message.
++            unsigned char aad[33];
++            unsigned char* scratch = (unsigned char*)gxmalloc(length != 0 ? length : 1);
++            if (scratch == NULL)
++            {
++                ret = -1;
++            }
++            else
++            {
++                aad[0] = tag;
++                memcpy(aad + 1, authenticationKey, keySize);
++                ret = mbedtls_gcm_crypt_and_tag(&gcm, MBEDTLS_GCM_DECRYPT, length, iv, sizeof(iv),
++                    aad, 1 + keySize, data, scratch, sizeof(hash), hash);
++                gxfree(scratch);
++            }
+         }
+-        ret = bb_set(aTag, &hash[0], 12);
+     }
+-    return ret;
++    mbedtls_gcm_free(&gcm);
++    if (ret != 0)
++    {
++        return DLMS_ERROR_CODE_HARDWARE_FAULT;
++    }
++    if (type == DLMS_COUNT_TYPE_TAG)
++    {
++        aTag->size = 0;
++    }
++    return bb_set(aTag, hash, 12);
+ }
+ 
+ void cip_init(ciphering* target)
+@@ -427,6 +482,84 @@ static int cip_validateTag(
+     return ret;
+ }
+ 
++
++/*
++ * TFM: cifrado y descifrado GCM completos con mbedTLS para los modos con cifrado (en una sola
++ * llamada: sin el CTR bloque a bloque de Gurux ni un segundo recorrido para la etiqueta). Al
++ * descifrar, mbedTLS comprueba la etiqueta en tiempo constante (el original usaba memcmp).
++ */
++static int tfm_gcmCrypt(
++    const DLMS_SECURITY security,
++    const DLMS_AES aes,
++    const unsigned char tag,
++    const unsigned char* systemTitle,
++    const uint32_t frameCounter,
++    unsigned char* authenticationKey,
++    unsigned char* key,
++    gxByteBuffer* input,
++    unsigned char encrypt)
++{
++    int ret;
++    unsigned char keySize = AUTHENTICATION_KEY_SIZE(aes);
++    unsigned char iv[12];
++    unsigned char aad[33];
++    unsigned char gcmTag[16];
++    uint32_t length = bb_available(input);
++    unsigned char* data = input->data + input->position;
++    memcpy(iv, systemTitle, 8);
++    PUT32(iv + 8, frameCounter);
++    aad[0] = tag;
++    memcpy(aad + 1, authenticationKey, keySize);
++    if (security == DLMS_SECURITY_AUTHENTICATION_ENCRYPTION && !encrypt)
++    {
++        if (length < 13)
++        {
++            return DLMS_ERROR_CODE_INVALID_PARAMETER;
++        }
++        length -= 12;
++    }
++    mbedtls_gcm_context gcm;
++    mbedtls_gcm_init(&gcm);
++    ret = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, key, keySize * 8);
++    if (ret == 0)
++    {
++        if (security == DLMS_SECURITY_ENCRYPTION)
++        {
++            //Only ciphering: the GCM key stream (counter from 2) without tag.
++            ret = mbedtls_gcm_crypt_and_tag(&gcm, encrypt ? MBEDTLS_GCM_ENCRYPT : MBEDTLS_GCM_DECRYPT,
++                length, iv, sizeof(iv), NULL, 0, data, data, sizeof(gcmTag), gcmTag);
++        }
++        else if (encrypt)
++        {
++            ret = mbedtls_gcm_crypt_and_tag(&gcm, MBEDTLS_GCM_ENCRYPT, length, iv, sizeof(iv),
++                aad, 1 + keySize, data, data, 12, gcmTag);
++            if (ret == 0)
++            {
++                ret = bb_set(input, gcmTag, 12);
++            }
++        }
++        else
++        {
++            ret = mbedtls_gcm_auth_decrypt(&gcm, length, iv, sizeof(iv), aad, 1 + keySize,
++                data + length, 12, data, data);
++            if (ret == MBEDTLS_ERR_GCM_AUTH_FAILED)
++            {
++#ifdef DLMS_NOTIFY_AUTHENTICATION_ERROR
++                svr_authenticationError();
++#endif //DLMS_NOTIFY_AUTHENTICATION_ERROR
++                mbedtls_gcm_free(&gcm);
++                return DLMS_ERROR_CODE_INVALID_TAG;
++            }
++            if (ret == 0)
++            {
++                input->size -= 12;
++            }
++        }
++    }
++    mbedtls_gcm_free(&gcm);
++    return ret == 0 ? 0 : DLMS_ERROR_CODE_HARDWARE_FAULT;
++}
++
+ #ifndef DLMS_IGNORE_MALLOC
+ int cip_crypt(
+     ciphering* settings,
+@@ -518,92 +651,11 @@ int cip_crypt(
+             }
+             break;
+         case DLMS_SECURITY_ENCRYPTION:
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-#ifndef DLMS_IGNORE_MALLOC
+-            gxgcm_init(aes, key->data, gx_roundKeys);
+-#else
+-            gxgcm_init(aes, key, gx_roundKeys);
+-#endif //DLMS_IGNORE_MALLOC
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-            ret = gxgcm_transformBlock(aes, systemTitle, frameCounter,
+-                input->data + input->position, bb_available(input), 2,
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                gx_roundKeys
+-#else
+-#ifndef DLMS_IGNORE_MALLOC
+-                key->data
+-#else
+-                key
+-#endif //DLMS_IGNORE_MALLOC
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-            );
+-            break;
+         case DLMS_SECURITY_AUTHENTICATION_ENCRYPTION:
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-#ifndef DLMS_IGNORE_MALLOC
+-            gxgcm_init(aes, key->data, gx_roundKeys);
+-#else
+-            gxgcm_init(aes, key, gx_roundKeys);
+-#endif //DLMS_IGNORE_MALLOC  
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-            //Validate authentication tag.
+-            if (encrypt == 0)
+-            {
+-                ret = cip_validateTag(
+-                    settings,
+-                    aes,
+-                    tag,
+-                    systemTitle,
+-                    frameCounter,
+-                    input,
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                    gx_roundKeys
+-#else
+-#ifndef DLMS_IGNORE_MALLOC
+-                    key->data
+-#else
+-                    key
+-#endif //DLMS_IGNORE_MALLOC
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                );
+-            }
+-            if (ret == 0 &&
+-                (ret = gxgcm_transformBlock(aes, systemTitle, frameCounter,
+-                    input->data + input->position, bb_available(input), 2,
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                    gx_roundKeys
+-#else
+-#ifndef DLMS_IGNORE_MALLOC
+-                    key->data
+-#else
+-                    key
+-#endif //DLMS_IGNORE_MALLOC  
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                )) == 0)
+-            {
+-                if (encrypt)
+-                {
+-                    //The authentication tag is validated in a prior step.
+-                    ret = gxgcm_getTag(
+-                        security, aes, type, systemTitle, frameCounter,
+-#ifdef DLMS_IGNORE_MALLOC
+-                        settings->authenticationKey,
+-#else
+-                        settings->authenticationKey.data,
+-#endif //DLMS_IGNORE_MALLOC
+-                        GET_TAG(settings), input, input,
+-#ifndef DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                        gx_roundKeys
+-#else
+-#ifndef DLMS_IGNORE_MALLOC
+-                        key->data
+-#else
+-                        key
+-#endif //DLMS_IGNORE_MALLOC
+-#endif //DLMS_USE_AES_HARDWARE_SECURITY_MODULE
+-                    );
+-                }
+-            }
++            //TFM: GCM completo con mbedTLS (tfm_gcmCrypt). Al cifrar, el byte de control de
++            //seguridad es el de la configuración; al descifrar, el recibido (como el original).
++            ret = tfm_gcmCrypt(security, aes, encrypt ? GET_TAG(settings) : tag, systemTitle,
++                frameCounter, settings->authenticationKey.data, key->data, input, encrypt);
+             break;
+         default:
+             ret = DLMS_ERROR_CODE_INVALID_PARAMETER;
+@@ -918,8 +970,9 @@ int cip_decryptKey(
+     }
+     // Amount of 64-bit blocks.
+     n = (unsigned char)(bb_size(data) >> 3);
+-    if (kek == NULL || bb_size(kek) != 16 || bb_size(data) != n * 8 ||
+-        output == NULL)
++    //TFM: KEK de 16 o 32 B y solo envolturas de una clave de 16 o 32 B (24 o 40 B).
++    if (kek == NULL || bb_size(data) != n * 8 ||
++        (bb_size(data) != 24 && bb_size(data) != 40) || output == NULL)
+     {
+         return DLMS_ERROR_CODE_INVALID_PARAMETER;
+     }
+@@ -928,7 +981,8 @@ int cip_decryptKey(
+     {
+         return ret;
+     }
+-    output->size = 16;
++    //TFM: la salida mide lo que la clave envuelta (16 o 32 B), no siempre 16 B.
++    output->size = bb_size(data) - sizeof(WRAP_IV);
+     output->position = 0;
+     memcpy(A, data->data, sizeof(WRAP_IV));
+     memcpy(output->data, data->data + sizeof(WRAP_IV), data->size - sizeof(WRAP_IV));
