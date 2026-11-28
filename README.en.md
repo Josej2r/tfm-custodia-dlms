@@ -1,5 +1,7 @@
 # Distributed key custody for DLMS/COSEM smart meters
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24633105.svg)](https://doi.org/10.5281/zenodo.24633105)
+
 *Versión en español: [README.md](README.md).*
 
 Code, tests and results of the Master's thesis "Quantum-threat-resilient confidentiality in DLMS/COSEM smart
@@ -55,5 +57,10 @@ captures are examples that replace the author's network data. The traffic captur
 
 ## How to cite
 
-See [CITATION.cff](CITATION.cff) or GitHub's "Cite this repository" button. Each version is archived in Zenodo
-with its DOI.
+Each version is archived in Zenodo. The DOI [10.5281/zenodo.24633105](https://doi.org/10.5281/zenodo.24633105) covers all versions and always
+resolves to the latest one; each version also has its own DOI in Zenodo. In APA 7:
+
+> Reyes Romero, J. (2026). *Custodia distribuida de claves para contadores DLMS/COSEM (código del TFM)*
+> [Software]. Zenodo. https://doi.org/10.5281/zenodo.24633105
+
+You can also use [CITATION.cff](CITATION.cff) or GitHub's "Cite this repository" button.

@@ -1,5 +1,7 @@
 # Custodia distribuida de claves para contadores DLMS/COSEM
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24633105.svg)](https://doi.org/10.5281/zenodo.24633105)
+
 *English version: [README.en.md](README.en.md).*
 
 Código, pruebas y resultados del Trabajo Fin de Máster «Confidencialidad resiliente a la amenaza cuántica en
@@ -55,5 +57,10 @@ de ejemplo: sustituyen a las de la red del autor. Las capturas de tráfico está
 
 ## Cómo citar
 
-Ver [CITATION.cff](CITATION.cff) o el botón «Cite this repository» de GitHub. Cada versión está archivada en
-Zenodo con su DOI.
+Cada versión está archivada en Zenodo. El DOI [10.5281/zenodo.24633105](https://doi.org/10.5281/zenodo.24633105) agrupa todas las versiones y
+remite siempre a la más reciente; cada versión tiene además su propio DOI en Zenodo. En APA 7:
+
+> Reyes Romero, J. (2026). *Custodia distribuida de claves para contadores DLMS/COSEM (código del TFM)*
+> [Software]. Zenodo. https://doi.org/10.5281/zenodo.24633105
+
+También puede usarse [CITATION.cff](CITATION.cff) o el botón «Cite this repository» de GitHub.
