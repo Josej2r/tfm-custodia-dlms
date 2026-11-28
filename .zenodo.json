@@ -1,0 +1,13 @@
+{
+  "title": "Custodia distribuida de claves para contadores DLMS/COSEM (código del TFM)",
+  "upload_type": "software",
+  "description": "<p>Código, pruebas y resultados del Trabajo Fin de Máster «Confidencialidad resiliente a la amenaza cuántica en contadores inteligentes DLMS/COSEM mediante custodia distribuida de claves» (Máster Universitario en Ingeniería de Telecomunicación, UNIR).</p><p>Incluye el firmware de un contador DLMS/COSEM sobre ESP32-S3 con criptografía solo simétrica (Suite 0 y Suite 2 sin sus mecanismos de clave pública), la custodia distribuida de la clave maestra con el esquema de Shamir (3 de 5) y el servicio de renovación, el cliente DLMS/COSEM, los scripts de los experimentos E1 a E4, la interfaz web, las pruebas automatizadas y los resultados.</p><p><i>Code, tests and results of a Master's thesis (UNIR): DLMS/COSEM smart meter on ESP32-S3 with symmetric-only cryptography and distributed custody of the master key with Shamir's secret sharing (3 of 5).</i></p>",
+  "creators": [
+    {"name": "Reyes Romero, José", "affiliation": "Universidad Internacional de La Rioja (UNIR)"}
+  ],
+  "access_right": "open",
+  "license": "other-open",
+  "notes": "Licencias por carpeta (ver LICENSES.md): 04_firmware, GNU GPL v2 (incluye archivos derivados de GuruxDLMS.c); 05_custodia, 06_pruebas y raíz, MIT; 07_resultados, CC BY 4.0. Los datos de la red y de las placas del autor se han sustituido por marcadores y las capturas de tráfico están anonimizadas. / Licenses per folder (see LICENSES.md): firmware GPL-2.0, Python code MIT, data CC-BY-4.0.",
+  "keywords": ["DLMS/COSEM", "smart meters", "secret sharing", "key management", "quantum threat", "ESP32-S3"],
+  "language": "spa"
+}
