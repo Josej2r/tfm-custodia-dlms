@@ -119,9 +119,7 @@ pasos = ("PASOS\n\n"
          "   polímetro en mA entre fila X (roja)\n"
          "   y fila Y (negra). Espera ≈ 32 mA.\n"
          "   Compara con I_mA de MON.\n\n"
-         "Vale si coincide en 1–2 %.\n"
-         "Los módulos anteriores daban un 24 %\n"
-         "menos.")
+         "Vale si coincide en 1–2 %.")
 ax.text(101, 76, pasos, ha="left", va="top", fontsize=8.3, color="#263238", zorder=8,
         bbox=dict(boxstyle="round,pad=0.6", fc="#f5f5f5", ec="#bdbdbd"))
 

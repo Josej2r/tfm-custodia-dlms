@@ -57,7 +57,7 @@ for y, t in filas_c:
     pin(XC, y, t, "izq")
 
 # --- INA219: fila de pines a la izquierda, bornera de tornillo a la derecha
-caja(72, 22, 26, 52, "INA219", "CJMCU-219 · 0x40", "#f1f8e9")
+caja(72, 22, 26, 52, "INA219", "shunt 0,1 Ω · I2C 0x40", "#f1f8e9")
 XI, XB = 72, 98
 for nombre, y in {"VCC": 66, "VIN+": 61, "SDA": 44, "SCL": 38, "VIN−  (libre)": 32, "GND": 28}.items():
     pin(XI, y, nombre, "der")

@@ -1,6 +1,6 @@
 # Medida de energía con el INA219
 
-Montaje para medir el consumo del contador 1 con un INA219 y calcular la energía por operación (métrica de P3). El módulo que se usa es el de Soldered: los dos CJMCU-219 probados antes se descartaron (ver «Verificación del INA219 de Soldered»). La energía de E1 está medida desde el 26/11/2026 (ver «Energía por operación de E1»), así que ya no hace falta la opción B de estimarla con el tiempo y la hoja de datos.
+Montaje para medir el consumo del contador 1 con un INA219 y calcular la energía por operación (métrica de P3). El módulo que se usa es el INA219 de Soldered, comprobado con un polímetro antes de medir (ver «Verificación del INA219»). La energía de E1 está medida desde el 26/11/2026 (ver «Energía por operación de E1»), así que ya no hace falta la opción B de estimarla con el tiempo y la hoja de datos.
 
 Montaje definitivo en la protoboard: `esquema_protoboard_montaje.png` y la foto `../../01_memoria/figuras/fig_foto_montaje.jpg`. Los esquemas de este apartado son de la fase de diseño.
 
@@ -29,7 +29,7 @@ La guía de la placa indica tres formas de alimentarla, excluyentes entre sí: p
 
 | Pieza | Para qué | Notas |
 |---|---|---|
-| Módulo CJMCU-219 (INA219) | Sensor de corriente y tensión por I2C | *Shunt* R100 (0,1 Ω). Comprobar si lleva resistencias de *pull-up* en SDA y SCL (suelen ser de 10 kΩ); si no, el ESP32-S3 activa las internas. |
+| Módulo INA219 de Soldered | Sensor de corriente y tensión por I2C | *Shunt* R100 (0,1 Ω), resistencias de *pull-up* en SDA y SCL (puente JP1) y cable easyC con extremos Dupont hembra. |
 | 2 placas adaptadoras USB-C macho-hembra con pines soldados, paso de 2,54 mm | Abrir VBUS sin cortar nada | Se usa el conector hembra de una y el macho de la otra. Las de paso de 2 mm no sirven con cables Dupont. |
 | Cables Dupont hembra-hembra | Unir las cabeceras de los adaptadores y las conexiones del INA219 y de la placa C | Unos 11. Cortos, de unos 20 cm: por D+ y D− pasan los datos USB. |
 | Cable USB-A a USB-C (o C a C) | Ordenador → adaptador 1 | — |
@@ -78,8 +78,6 @@ Antes de este montaje, el INA219 iba en SDA GPIO8 (J1 pin 12) y SCL GPIO9 (J1 pi
 | 5 V (no se usa: alimentar por aquí y por USB a la vez no está permitido) | 5V | J1 pin 21 |
 | GND | G | J1 pin 22; J3 pines 1, 21 y 22 |
 | LED RGB WS2812 | — | GPIO48 en estas placas (la guía dice GPIO38) |
-
-**CJMCU-219** (módulos ya probados): fila de pines VCC, GND, SCL, SDA, VIN−, VIN+ y bornera de tornillo con VIN+ y VIN− (son los mismos puntos que los pines). Shunt R100 (0,1 Ω), pull-ups de unos 10 kΩ (medidas el 13/11/2026), dirección 0x40. El orden físico de la fila cambia entre fabricantes: guiarse por la serigrafía.
 
 **Soldered INA219 breakout** (recibido el 25/11/2026, ref. 333066; [docs.soldered.com/ina219/hardware](https://docs.soldered.com/ina219/hardware/), consultado el 19/11/2026):
 - Agujeros del borde GND, VCC, SDA y SCL, y dos conectores easyC (Qwiic) iguales para encadenar sensores. Cable comprobado con el polímetro el 25/11/2026: negro GND, rojo VCC, azul SDA y amarillo SCL. Con el cable no hace falta soldar la tira de pines.
@@ -130,7 +128,7 @@ Los pines nuevos no son de arranque, JTAG, USB, UART0 ni PSRAM (hoja de datos de
 4. Conectar y comprobar que la placa A arranca y aparece COM3.
 5. Programas: el medidor (placa C) lleva `04_firmware/medidor` (proyecto ESP-IDF propio: `idf.py -C 04_firmware/medidor -p COM5 flash`); el contador, el firmware normal con `CONFIG_TFM_ENERGIA` activada (y `CONFIG_TFM_LED` desactivada al medir). Se lanza con `.venv\Scripts\python 06_pruebas\medir_energia.py`, que reinicia las dos placas, empareja las ráfagas y calcula la energía por operación. Después, desactivar `CONFIG_TFM_ENERGIA`.
 
-## Verificación del INA219 de Soldered (25/11/2026)
+## Verificación del INA219 (25/11/2026)
 
 Montaje de `esquema_prueba_soldered.png`, ya con los pines definitivos (SDA GPIO5, SCL GPIO6) y el medidor grabado en la placa C: 3V3 de C (J1-2) → IN+ → shunt → IN− → resistencia de 100 Ω → GND. El medidor responde con 100 de 100 lecturas I2C correctas sin el sondeo previo. Lecturas de las líneas MON frente al polímetro:
 
@@ -139,7 +137,7 @@ Montaje de `esquema_prueba_soldered.png`, ya con los pines definitivos (SDA GPIO
 | Tensión del bus (IN− a GND) | 3,28 V | 3,276–3,280 V | < 0,2 % |
 | Corriente (polímetro en serie, en mA) | 32,3 mA | 32,2–32,4 mA | < 0,5 % |
 
-Sin el polímetro en serie, el INA219 da 33,0–33,1 mA (3,28 V / 33 mA ≈ 99 Ω, coherente con la resistencia). Los dos módulos CJMCU-219 anteriores leían un 24 % por debajo en las dos magnitudes. El módulo de Soldered no necesita calibración y es el que se usa para medir la energía de E1.
+Sin el polímetro en serie, el INA219 da 33,0–33,1 mA (3,28 V / 33 mA ≈ 99 Ω, coherente con la resistencia). El módulo no necesita calibración y es el que se usa para medir la energía de E1.
 
 Con el montaje completo (26/11/2026), al retirar el cable de IN+ la placa A se apaga (desaparece COM3) y el INA219 marca unos 0 mA: toda la alimentación de A pasa por el sensor. La tensión residual de unos 0,64 V que queda en el bus llega por las líneas de datos USB y no da corriente.
 

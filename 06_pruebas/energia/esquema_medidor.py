@@ -55,7 +55,7 @@ caja(22, 46, 20, 30, "Adaptador 1", "hembra · lado ordenador", "#fff7ec")
 caja(56, 46, 20, 30, "Adaptador 2", "macho · lado placa A", "#fff7ec")
 caja(82, 50, 24, 26, "Placa A · contador 1", "COM3 · 192.0.2.10")
 caja(112, 50, 26, 26, "Placa B · contador 2", "COM4 · 192.0.2.11")
-caja(38, 24, 22, 18, "INA219", "CJMCU-219 · 0x40", "#f1f8e9", alto_titulo=5.0)
+caja(38, 24, 22, 18, "INA219", "shunt 0,1 Ω · I2C 0x40", "#f1f8e9", alto_titulo=5.0)
 caja(36, 1, 42, 15, "Placa C · medidor", "COM5 · sin Wi-Fi", "#f3e5f5", alto_titulo=5.6)
 
 # Ordenador: tres puertos

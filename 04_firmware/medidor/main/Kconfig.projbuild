@@ -31,9 +31,8 @@ menu "Medidor TFM"
         bool "Sondeo a una dirección vacía antes de cada transacción I2C"
         default y
         help
-            Con el primer módulo CJMCU-219 (13/11/2026), las transacciones con el sensor fallaban una
-            sí y una no, y un sondeo previo a una dirección vacía lo evitaba. Con un módulo que
-            responda bien no hace falta.
+            En algunos módulos las transacciones con el sensor fallan una sí y una no, y un sondeo
+            previo a una dirección vacía lo evita. Con un módulo que responda bien no hace falta.
 
     config MEDIDOR_MONITOR
         bool "Enviar una lectura por segundo en reposo (líneas MON)"

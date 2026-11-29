@@ -1,4 +1,4 @@
-"""Esquema de conexión del sensor INA219 (módulo CJMCU-219) para medir el consumo de la placa.
+"""Esquema de conexión del sensor INA219 (módulo con shunt de 0,1 Ω) para medir el consumo de la placa.
 
 El INA219 se intercala en la línea VBUS del cable USB-C del puerto «UART» de la placa, mediante
 un adaptador USB-C macho-hembra con los pines accesibles. Los datos (D+, D-) y las líneas CC
@@ -47,7 +47,7 @@ def cable(puntos, color, ancho=2.2):
 # ---------------------------------------------------------------- bloques
 caja(2, 40, 16, 14, "Ordenador", "puerto USB")
 caja(26, 34, 24, 28, "Adaptador USB-C", "macho-hembra con pines,\nVBUS cortado entre lados", "#fff7ec")
-caja(58, 2, 26, 28, "Módulo INA219", "CJMCU-219 · shunt 0,1 Ω · I2C 0x40", "#f1f8e9")
+caja(58, 2, 26, 28, "Módulo INA219", "shunt 0,1 Ω · I2C 0x40", "#f1f8e9")
 caja(93, 22, 35, 44, "ESP32-S3-DevKitC-1", "v1.1 · N16R8")
 
 # Ordenador -> adaptador
