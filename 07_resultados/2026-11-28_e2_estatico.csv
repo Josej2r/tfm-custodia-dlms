@@ -1,0 +1,8 @@
+metrica,campo_idf,suite0_B,suite2_B,diferencia_B
+Flash: código (.text),flash_code,818698,818702,4
+Flash: datos constantes (.rodata),flash_rodata,121784,121896,112
+RAM interna: datos inicializados (.data),diram_data,22232,22232,0
+RAM interna: datos sin inicializar (.bss),diram_bss,22024,22056,32
+RAM interna: código en IRAM (.text),diram_text,85983,85983,0
+IRAM (.text y .vectors),used_iram,16384,16384,0
+Imagen total,total_size,1065337,1065453,116
